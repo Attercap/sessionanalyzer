@@ -1,5 +1,5 @@
 # sessionanalyzer
-A tool that reads session notes for a campaign for easier recap and relationship lookups.
+A go tool that reads session notes for a campaign for easier recap and relationship lookups.
 
 ## Usage
 
@@ -8,7 +8,7 @@ A tool that reads session notes for a campaign for easier recap and relationship
     go run ./cmd/sessionanalyzer <notes file|dir> plotline <name>
     go run ./cmd/sessionanalyzer <notes file|dir> timeline
 
-Notes format (see `sessions/`): one file per real session, named `YYYYMMDD.txt`.
+Notes format (see `sessions/`): note files are grouped by start/stop point, named `YYYYMMDD.txt`. A single file may contain one or more sessions.
 
     2-Gozran-4721 (Continued)   <- in-game date heading; sets the date for bullets below
     * A bullet

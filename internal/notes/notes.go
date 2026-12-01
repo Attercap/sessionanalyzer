@@ -1,11 +1,12 @@
 // Package notes parses bulletpoint session notes and builds recaps,
 // plotline views and timelines.
 //
-// Each notes file is one real-world session, named YYYYMMDD.txt. Inside a
-// file, "D-Month-Year" lines (optionally followed by "(continued)" etc.) set
-// the in-game date for the bullets below them. Bullets start with "*"; extra
-// stars ("**", "***") nest under the previous bullet. Lines wrapped in [..]
-// are out-of-game notes, and other plain lines are kept as prose.
+// Notes files are grouped by start/stop point, named YYYYMMDD.txt. A single
+// file may contain one or more sessions. Inside a file, "D-Month-Year" lines
+// (optionally followed by "(continued)" etc.) set the in-game date for the
+// bullets below them. Bullets start with "*"; extra stars ("**", "***") nest
+// under the previous bullet. Lines wrapped in [..] are out-of-game notes,
+// and other plain lines are kept as prose.
 package notes
 
 import (
@@ -161,13 +162,12 @@ func render(e Entry) string {
 // Recap renders the session's notes grouped by in-game date.
 func Recap(s Session) string {
 	var b strings.Builder
-	b.WriteString(s.Title() + "\n")
 	last := "\x00"
 	for _, e := range s.Entries {
 		if e.When != last {
 			last = e.When
 			if e.When != "" {
-				fmt.Fprintf(&b, "\n%s\n", e.When)
+				fmt.Fprintf(&b, "%s\n", e.When)
 			}
 		}
 		b.WriteString(render(e) + "\n")
@@ -191,7 +191,7 @@ func containsFold(text, name string) bool {
 }
 
 // Plotline renders every entry mentioning the term (or tagged with it),
-// grouped by session and in-game date.
+// grouped by in-game date.
 func Plotline(sessions []Session, name string) string {
 	name = strings.ToLower(strings.TrimSpace(strings.TrimPrefix(name, "#")))
 	var b strings.Builder
@@ -199,21 +199,17 @@ func Plotline(sessions []Session, name string) string {
 	if name == "" {
 		return b.String()
 	}
+	lastDate := "\x00"
 	for _, s := range sessions {
-		var lines []string
-		last := "\x00"
 		for _, e := range s.Entries {
 			if !matches(e, name) {
 				continue
 			}
-			if e.When != last && e.When != "" {
-				lines = append(lines, "  "+e.When)
+			if e.When != lastDate && e.When != "" {
+				fmt.Fprintf(&b, "\n%s\n", e.When)
+				lastDate = e.When
 			}
-			last = e.When
-			lines = append(lines, "    "+strings.TrimSpace(render(e)))
-		}
-		if len(lines) > 0 {
-			fmt.Fprintf(&b, "\n%s\n%s\n", s.Title(), strings.Join(lines, "\n"))
+			fmt.Fprintf(&b, "  %s\n", strings.TrimSpace(render(e)))
 		}
 	}
 	return b.String()
