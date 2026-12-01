@@ -1,5 +1,5 @@
-# sessionanalyzer
-A go tool that reads session notes for a campaign for easier recap and relationship lookups.
+# Session Analyzer
+A go tool that reads session notes for a campaign for easier recap and plotline lookups. Based off existing campaign notes as a player in a Pathfinder 2e campaign.
 
 ## Usage
 
