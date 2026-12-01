@@ -17,9 +17,9 @@ const usage = `usage: sessionanalyzer <notes file|dir> <command> [args]
 
 commands:
   recap [N]       recap of session N (default: latest)
-  plotlines       list all #plotline tags
-  plotline NAME   all entries for a plotline, grouped by session
-  timeline        entries with an in-game [time] marker
+  plotlines       list #tags, or frequently mentioned names if untagged
+  plotline NAME   all notes mentioning NAME (or tagged #NAME), by session
+  timeline        in-game dates with session and a summary
 `
 
 func load(path string) ([]notes.Session, error) {
@@ -43,14 +43,14 @@ func load(path string) ([]notes.Session, error) {
 		if err != nil {
 			return nil, err
 		}
-		s, err := notes.Parse(fh)
+		s, err := notes.ParseSession(fh, f)
 		fh.Close()
 		if err != nil {
 			return nil, err
 		}
-		all = append(all, s...)
+		all = append(all, s)
 	}
-	sort.SliceStable(all, func(i, j int) bool { return all[i].Number < all[j].Number })
+	notes.Number(all)
 	return all, nil
 }
 
